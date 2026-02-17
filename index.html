@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exposé - Pollution</title>
+<style>
+/* ===== GLOBAL ===== */
+body{
+  margin:0;
+  font-family:'Segoe UI',Arial,sans-serif;
+  color:#f5f5f5;
+  background:#121212;
+  overflow-x:hidden;
+  transition:all 0.4s;
+}
+body.light-mode{ background:#f5f5f5; color:#111827; }
+
+/* ===== PAGES ===== */
+.page{
+  display:none;
+  min-height:100vh;
+  position:relative;
+  transition:all 0.4s;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+.active{ display:block; }
+
+.content{
+  position:relative;
+  z-index:2;
+  padding:60px 20px;
+  text-align:center;
+  max-width:1000px;
+  margin:auto;
+}
+
+/* ===== TITRES ===== */
+h1{
+  font-size:3.5rem;
+  margin-bottom:30px;
+  letter-spacing:1.5px;
+  background:linear-gradient(90deg, #00b894, #0984e3, #fdcb6e);
+  -webkit-background-clip:text;
+  color:transparent;
+  text-shadow:0 2px 10px rgba(0,0,0,0.8);
+  animation:shine 5s linear infinite;
+}
+h2{
+  font-size:2rem;
+  color:#00b894;
+  text-shadow:0 2px 8px rgba(0,0,0,0.6);
+  margin-bottom:18px;
+}
+h3{
+  font-size:1.4rem;
+  color:#fdcb6e;
+  text-shadow:0 1px 5px rgba(0,0,0,0.5);
+  margin-bottom:10px;
+}
+body.light-mode h1,h2,h3{
+  color:#111827;
+  text-shadow:none;
+}
+
+/* ===== MEMBERS ===== */
+.members{
+  margin:20px auto;
+  max-width:400px;
+  display:grid;
+  grid-template-columns:1fr;
+  gap:14px;
+}
+.member{
+  background:rgba(0,0,0,0.6);
+  padding:16px 20px;
+  border-radius:18px;
+  font-weight:bold;
+  backdrop-filter:blur(6px);
+  transition:all 0.4s;
+  box-shadow:0 6px 15px rgba(0,184,148,0.5);
+}
+.member:hover{
+  background:rgba(0,0,0,0.8);
+  transform:scale(1.07);
+  box-shadow:0 0 25px #00b894,0 0 35px #0984e3;
+}
+body.light-mode .member{
+  background:rgba(230,230,230,0.7);
+  color:#111827;
+}
+
+/* ===== BUTTONS ===== */
+button{
+  padding:16px 32px;
+  margin:10px;
+  font-size:16px;
+  border:none;
+  border-radius:30px;
+  background:#1e272e;
+  color:#00b894;
+  cursor:pointer;
+  font-weight:700;
+  transition:all 0.3s;
+  box-shadow:0 5px 20px rgba(0,184,148,0.5);
+  position:relative;
+  overflow:hidden;
+}
+button span{ position:relative; z-index:2; }
+button::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:-100%;
+  width:100%; height:100%;
+  background:linear-gradient(120deg,#00b894,#0984e3,#fdcb6e);
+  transition:all 0.5s;
+  z-index:0;
+  opacity:0.85;
+}
+button:hover::before{ left:0; }
+button:hover{
+  transform:scale(1.08);
+  color:#fff;
+}
+button.back{
+  background:#fdcb6e;
+  color:#111827;
+  box-shadow:0 5px 25px rgba(253,203,110,0.6);
+}
+button.back:hover{
+  background:#f1c40f;
+  box-shadow:0 0 25px #fdcb6e,0 0 35px #0984e3;
+}
+
+/* ===== START BUTTON ===== */
+button.start-center{
+  margin-top:30px;
+  font-size:18px;
+  background:linear-gradient(90deg,#00b894,#0984e3,#fdcb6e);
+  color:#fff;
+  font-weight:800;
+  padding:16px 36px;
+  border-radius:35px;
+  border:none;
+  cursor:pointer;
+  box-shadow:0 8px 25px rgba(0,184,148,0.6);
+  transition: all 0.4s ease-in-out;
+  position:relative;
+  overflow:hidden;
+}
+button.start-center:hover{
+  transform:scale(1.12);
+  box-shadow:0 0 25px #00b894, 0 0 35px #0984e3, 0 0 45px #fdcb6e;
+  color:#fff;
+}
+button.start-center::before{
+  content:"";
+  position:absolute;
+  top:0; left:-100%;
+  width:100%; height:100%;
+  background:linear-gradient(120deg,#00b894,#0984e3,#fdcb6e);
+  opacity:0.8;
+  z-index:0;
+  transition:all 0.5s;
+}
+button.start-center:hover::before{ left:0; }
+button.start-center span{ position:relative; z-index:2; }
+
+/* ===== FIXED TOP BUTTONS ===== */
+#darkModeBtn,#photosBtn,#videosBtn{
+  position:fixed;
+  top:15px;
+  padding:12px 20px;
+  font-size:14px;
+  border-radius:28px;
+  box-shadow:0 6px 20px rgba(0,184,148,0.7);
+  cursor:pointer;
+  z-index:999;
+  transition:all 0.3s;
+  background:#1e272e;
+  color:#00b894;
+}
+#photosBtn{left:140px; display:none;}
+#videosBtn{left:260px; display:none;}
+#darkModeBtn:hover,#photosBtn:hover,#videosBtn:hover{
+  background:#0d1b2a;
+  box-shadow:0 0 18px #00b894,0 0 28px #0984e3,0 0 38px #fdcb6e;
+  transform:scale(1.1);
+}
+
+/* ===== SECTION BOX ===== */
+.section-box{
+  background:rgba(0,0,0,0.65);
+  padding:25px 28px;
+  margin:20px auto;
+  max-width:850px;
+  border-radius:22px;
+  text-align:left;
+  backdrop-filter:blur(10px);
+  box-shadow:0 6px 30px rgba(0,184,148,0.4);
+  transition:all 0.4s;
+}
+body.light-mode .section-box{
+  background:rgba(245,245,245,0.8);
+  color:#111827;
+  backdrop-filter:none;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* ===== VIDEO BACKGROUND ===== */
+#home video#bgVideo{
+  position:absolute;
+  top:0; left:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:0;
+  filter:brightness(0.7);
+  transition:all 0.3s;
+}
+
+/* ===== PAGES IMAGE BACKGROUND ===== */
+.page-bg{ background-image:url('backround.png'); background-size:cover; background-position:center; background-repeat:no-repeat; }
+body.light-mode .page-bg{ background-image:none; background-color:#f5f5f5; }
+
+/* ===== GALLERY ===== */
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+  justify-items:center;
+  margin-top:25px;
+}
+.card{
+  background:rgba(0,0,0,0.65);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 10px 30px rgba(0,184,148,0.6);
+  transition:all 0.3s;
+  width:100%;
+  max-width:260px;
+  display:flex;
+  flex-direction:column;
+}
+.card img,.card video{
+  width:100%;
+  height:auto;
+  display:block;
+  object-fit:cover;
+  border-radius:12px;
+}
+.card h3{
+  margin:10px 0;
+  color:#fdcb6e;
+  font-weight:600;
+}
+body.light-mode .card{
+  background:rgba(220,220,220,0.7);
+  box-shadow:0 5px 20px rgba(0,0,0,0.3);
+}
+body.light-mode .card h3{ color:#111827; }
+
+/* ===== ANIMATION TITRE ===== */
+@keyframes shine{
+  0%{ background-position:0% 50%; }
+  50%{ background-position:100% 50%; }
+  100%{ background-position:0% 50%; }
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:600px){
+  h1{font-size:2.4rem;} h2{font-size:1.6rem;} h3{font-size:1.2rem;} 
+  button{font-size:14px;padding:12px 22px;} 
+  .gallery{
+    grid-template-columns:1fr;
+  }
+  .card{
+    max-width:100%;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- FIXED BUTTONS -->
+<button id="darkModeBtn">🌙 Dark Mode</button>
+<button id="photosBtn">📸 Photos</button>
+<button id="videosBtn">🎬 Vidéos</button>
+
+<!-- HOME VIDEO PAGE -->
+<div id="home" class="page active">
+  <video autoplay muted playsinline id="bgVideo"><source src="video.mp4" type="video/mp4"></video>
+  <div class="content">
+    <h1>🌍 Les Polluants et les Milieux Pollués</h1>
+    <button id="introBtn">📖 Introduction</button>
+    <button id="membersBtn">👥 Membres du Groupe</button>
+    <div id="membersList" style="display:none;" class="members">
+      <div class="member">Nom 1</div>
+      <div class="member">Nom 2</div>
+      <div class="member">Nom 3</div>
+      <div class="member">Nom 4</div>
+      <div class="member">Nom 5</div>
+    </div>
+    <button id="goalsBtn">📚 Objectifs d’Apprentissage</button>
+    <div id="goalsList" style="display:none;">
+      <div class="section-box">
+        <h2>Objectifs d’Apprentissage</h2>
+        <ul>
+          <li>Comprendre les différents types de pollution : air, eau, sol.</li>
+          <li>Identifier les sources principales de pollution.</li>
+          <li>Connaître les impacts sur la santé humaine et l’environnement.</li>
+          <li>Analyser les effets économiques liés à la pollution.</li>
+          <li>Proposer des mesures pour réduire et prévenir la pollution.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- START BUTTON -->
+    <button class="start-center" onclick="startExposé()"><span>▶ START</span></button>
+
+    <!-- INTRO SECTION -->
+    <div id="introductionSection" class="section-box" style="display:none;margin-top:15px;">
+      <h2>Introduction</h2>
+      <h3>Bienvenue à l'exposé</h3>
+      <p>Découvrez les informations importantes sur la pollution de l'air, de l'eau et du sol. Cliquez sur le bouton ci-dessous pour voir les questions.</p>
+      <button id="questionBtn">❓ Question</button>
+    </div>
+
+    <!-- QUESTION MODAL -->
+    <div id="questionModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.75); z-index:9999; justify-content:center; align-items:center;">
+      <div style="background:rgba(0,0,0,0.9); padding:25px; border-radius:20px; max-width:600px; width:90%; text-align:left; box-shadow:0 5px 25px rgba(0,184,148,0.4); position:relative;">
+        <h2>Questions sur l'Introduction</h2>
+        <ul style="color:#f3f4f6; font-size:1rem; line-height:1.6;">
+          <li>Quelles sont les principales sources de pollution ?</li>
+          <li>Quels sont les effets de la pollution sur la santé humaine ?</li>
+          <li>Comment la pollution impacte-t-elle l'environnement ?</li>
+          <li>Quelles mesures peut-on prendre pour réduire la pollution ?</li>
+        </ul>
+        <button id="closeModalBtn" style="margin-top:15px;background:#fdcb6e;color:#111827;padding:10px 20px;border-radius:25px;cursor:pointer;font-weight:700;">Fermer</button>
+      </div>
+    </div>
+
+    <div id="videoEndText" style="display:none;">2BAC SPC 1</div>
+  </div>
+</div>
+
+<!-- MENU PAGE -->
+<div id="menu" class="page">
+  <div class="content">
+    <h1>Choisissez une Partie</h1>
+    <button onclick="showPage('polluants')">I. Les polluants et les milieux pollués</button>
+    <button onclick="showPage('impact')">II. Impact des polluants</button>
+    <br><button class="back" onclick="showPage('home')">⬅ Retour</button>
+  </div>
+</div>
+
+<!-- POLLUANTS PAGE -->
+<div id="polluants" class="page">
+  <div class="content">
+    <button onclick="toggleSections()" style="font-size:24px;background:#00b894;color:#111827;padding:10px 20px;">I- Les polluants et les milieux pollués</button>
+    <div style="margin-top:20px;">
+      <button onclick="showSection('air')">1. La pollution de l’air</button>
+      <button onclick="showSection('eau')">2. La pollution de l’eau</button>
+      <button onclick="showSection('sol')">3. La pollution du sol</button>
+    </div>
+
+    <div id="air" class="section-box" style="display:none;">
+      <h2>La pollution de l’air</h2>
+      <p>Smog, particules fines et ozone. Effets sur la santé et l'environnement.</p>
+      <div style="margin-top:15px;">
+        <button onclick="showSubSection('effetDeSerre')">1-a. L’effet de serre</button>
+        <button onclick="showSubSection('coucheOzone')">2-b. L’amincissement de la couche d’ozone</button>
+        <button onclick="showSubSection('pluiesAcides')">3-c. Les pluies acides</button>
+      </div>
+      <div style="margin-top:15px;">
+        <button onclick="alert('Questions sur la pollution de l’air')">❓ Question</button>
+      </div>
+
+      <div id="effetDeSerre" class="section-box" style="display:none;margin-top:10px;">
+        <h3>L’effet de serre</h3><p>Accumulation de CO2, CH4, N2O qui piègent la chaleur.</p>
+      </div>
+      <div id="coucheOzone" class="section-box" style="display:none;margin-top:10px;">
+        <h3>L’amincissement de la couche d’ozone</h3><p>Destruction par CFC, exposition accrue aux rayons UV.</p>
+      </div>
+      <div id="pluiesAcides" class="section-box" style="display:none;margin-top:10px;">
+        <h3>Les pluies acides</h3><p>SO2 et NOx deviennent acides, détruisant sols, eaux et végétation.</p>
+      </div>
+    </div>
+
+    <div id="eau" class="section-box" style="display:none;">
+      <h2>La pollution de l’eau</h2><p>Pollution industrielle, agricole, hydrocarbures...</p>
+    </div>
+    <div id="sol" class="section-box" style="display:none;">
+      <h2>La pollution du sol</h2><p>Déchets solides, eaux usées, contamination et risques sanitaires.</p>
+    </div>
+
+    <button class="back" onclick="showPage('menu')">⬅ Retour</button>
+  </div>
+</div>
+
+<!-- IMPACT PAGE -->
+<div id="impact" class="page">
+  <div class="content">
+    <h1>II. Impact des polluants</h1>
+    <div class="section-box"><h2>1. Impact sur la santé</h2><p>Asthme, allergies, cancers, maladies cardiovasculaires.</p></div>
+    <div class="section-box"><h2>2. Impact sur l’environnement</h2><p>Perte de biodiversité, disparition d’espèces, dégradation des sols et de l’eau.</p></div>
+    <div class="section-box"><h2>3. Impact sur l’économie</h2><p>Coûts médicaux, perte de productivité, pertes agricoles et piscicoles.</p></div>
+    <button class="back" onclick="showPage('menu')">⬅ Retour</button>
+  </div>
+</div>
+
+<!-- PHOTOS PAGE -->
+<div id="photos" class="page">
+  <div class="content">
+    <h1>Galerie Photos</h1>
+    <div class="gallery">
+      <div class="card"><img src="photo1.jpeg" alt="Photo 1"><h3>Photo 1</h3></div>
+      <div class="card"><img src="photo2.jpeg" alt="Photo 2"><h3>Photo 2</h3></div>
+      <div class="card"><img src="photo3.jpg" alt="Photo 3"><h3>Photo 3</h3></div>
+    </div>
+    <button class="back" onclick="showPage('menu')">⬅ Retour</button>
+  </div>
+</div>
+
+<!-- VIDEOS PAGE -->
+<div id="videos" class="page">
+  <div class="content">
+    <h1>Galerie Vidéos</h1>
+    <div class="gallery">
+      <div class="card">
+        <video controls>
+          <source src="video2.mp4" type="video/mp4">
+        </video>
+        <h3>Vidéo 1</h3>
+      </div>
+      <div class="card">
+        <video controls>
+          <source src="video3.mp4" type="video/mp4">
+        </video>
+        <h3>Vidéo 2</h3>
+      </div>
+    </div>
+    <button class="back" onclick="showPage('menu')">⬅ Retour</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+
+  window.showPage=(id)=>{
+    document.querySelectorAll('.page').forEach(p=>{
+      p.classList.remove('active');
+      p.classList.remove('page-bg');
+    });
+    const page=document.getElementById(id);
+    page.classList.add('active');
+    if(id!=='home') page.classList.add('page-bg');
+    window.scrollTo(0,0);
+  }
+
+  document.getElementById('darkModeBtn').addEventListener('click',()=>{ document.body.classList.toggle('light-mode'); });
+  document.getElementById('membersBtn').addEventListener('click',()=>{ 
+    const list=document.getElementById('membersList');
+    list.style.display=(list.style.display==='none')?'grid':'none';
+  });
+  document.getElementById('goalsBtn').addEventListener('click',()=>{ 
+    const list=document.getElementById('goalsList');
+    list.style.display=(list.style.display==='none')?'block':'none';
+  });
+
+  document.getElementById('introBtn').addEventListener('click',()=>{ 
+    const intro=document.getElementById('introductionSection');
+    intro.style.display=(intro.style.display==='none')?'block':'none';
+    window.scrollTo({ top: intro.offsetTop-30, behavior:'smooth' });
+  });
+
+  document.getElementById('questionBtn').addEventListener('click',()=>{ document.getElementById('questionModal').style.display='flex'; });
+  document.getElementById('closeModalBtn').addEventListener('click',()=>{ document.getElementById('questionModal').style.display='none'; });
+
+  window.showSection=(id)=>{
+    document.querySelectorAll('#polluants .section-box').forEach(s=>s.style.display='none');
+    document.getElementById(id).style.display='block';
+  }
+  window.toggleSections=()=>{ document.querySelectorAll('#polluants .section-box').forEach(s=>s.style.display=(s.style.display==='none')?'block':'none'); }
+  window.showSubSection=(id)=>{
+    ['effetDeSerre','coucheOzone','pluiesAcides'].forEach(sid=>document.getElementById(sid).style.display='none');
+    document.getElementById(id).style.display='block';
+  }
+
+  window.startExposé=()=>{
+    showPage('menu');
+    document.getElementById('photosBtn').style.display='block';
+    document.getElementById('videosBtn').style.display='block';
+  }
+
+  const video=document.getElementById('bgVideo');
+  const endText=document.getElementById('videoEndText');
+  video.addEventListener('ended',()=>{
+    endText.style.display='block';
+    setTimeout(()=>{ endText.style.display='none'; video.currentTime=0; video.play(); },3000);
+  });
+
+  document.getElementById('photosBtn').addEventListener('click',()=>showPage('photos'));
+  document.getElementById('videosBtn').addEventListener('click',()=>showPage('videos'));
+
+});
+</script>
+</body>
+</html>
